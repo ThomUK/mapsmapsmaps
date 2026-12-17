@@ -1,0 +1,9 @@
+.Rproj.user
+.Rhistory
+.RData
+.Rdata
+.httr-oauth
+.DS_Store
+*.Rcheck/
+mapsmapsmaps_*.tar.gz
+docs/

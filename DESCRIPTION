@@ -1,0 +1,18 @@
+Package: mapsmapsmaps
+Title: Small-Area Health Maps of an ICB or Sub-ICB
+Version: 0.0.0.9000
+Authors@R: 
+    person("Tom", "Smith", , "tomsmith_uk@hotmail.com", role = c("aut", "cre"))
+Description: Make choropleth maps of an NHS integrated care board (ICB) or
+    sub-ICB location, shaded by LSOA or MSOA, from aggregated data or raw
+    patient postcodes. Postcodes are matched locally and small numbers are
+    suppressed and rounded by default.
+License: MIT + file LICENSE
+Config/roxygen2/version: 8.1.2
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Suggests: 
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Depends: 
+    R (>= 3.5)
