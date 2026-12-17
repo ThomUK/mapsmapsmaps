@@ -52,7 +52,8 @@ drawn.}
 
 \item{site}{Optional place to measure \code{distance} from: a postcode such as
 \code{"NG5 1PB"}, or longitude and latitude such as \code{c(-1.16, 52.99)}. Name
-it to label the map, such as \code{c("City Hospital" = "NG5 1PB")}. A
+it to label the map, such as \code{c("City Hospital" = "NG5 1PB")} or
+\code{c("City Hospital" = -1.16, 52.99)}. A
 postcode needs the postcode lookup; see \code{\link[=download_postcode_lookup]{download_postcode_lookup()}}.}
 
 \item{distance}{Only draw areas whose centre is within this straight-line

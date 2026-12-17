@@ -1,0 +1,137 @@
+---
+title: "Getting started with mapsmapsmaps"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with mapsmapsmaps}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 7)
+```
+
+This guide shows how to map patient data for an ICB or sub-ICB. Every number
+in it is made up.
+
+```{r}
+library(mapsmapsmaps)
+```
+
+## 1. Find your ICB or sub-ICB code
+
+Maps are drawn for one ICB or sub-ICB at a time. You can use its ODS code
+(like `QT1`) or its ONS code (like `E54000060`). To search by name:
+
+```{r}
+icb_codes("Nottingham")
+```
+
+## 2. Count patients by area
+
+If you have one row per patient or appointment with a postcode, use
+`count_postcodes()`. The first time, download the postcode lookup. You only
+need to do this once per computer:
+
+```{r, eval = FALSE}
+download_postcode_lookup()
+```
+
+Then count:
+
+```{r, eval = FALSE}
+counts <- patients |>
+  count_postcodes(postcode, level = "msoa", id = nhs_number)
+```
+
+Postcodes are matched on your computer and never sent anywhere. You will see
+a summary of how many postcodes matched, and why any did not. It shows
+numbers of rows only, never postcodes or ids.
+
+- Give `id` to count each patient once. Without it, every row counts once.
+- Give `flag` (a `TRUE`/`FALSE` column such as a missed appointment) to get
+  a numerator, denominator and proportion for each area.
+
+## 3. Draw the map
+
+For this guide we make up some counts instead, using the population of each
+MSOA:
+
+```{r}
+areas <- icb_boundaries("QT1")
+set.seed(42)
+counts <- data.frame(
+  area_code = areas$msoa21cd,
+  n = rpois(nrow(areas), areas$pop_65_plus / 40)
+)
+head(counts)
+```
+
+`icb_map()` draws an interactive map. You must say what kind of numbers you
+have with `type`:
+
+```{r}
+icb_map(counts, value = n, type = "count", within = "QT1")
+```
+
+Raw counts mostly show where people live. A rate is usually more useful.
+Here the denominator is the bundled mid-2025 population aged 65 and over:
+
+```{r}
+icb_map(counts, value = n, type = "count", within = "QT1",
+        denominator = pop_65_plus, per = 1000)
+```
+
+For Word, PowerPoint or PDF, use `icb_plot()` with exactly the same
+arguments, and save it with `ggplot2::ggsave()`:
+
+```{r}
+p <- icb_plot(counts, value = n, type = "count", within = "QT1",
+              denominator = pop_65_plus, per = 1000)
+p
+```
+
+```{r, eval = FALSE}
+ggplot2::ggsave("my_map.png", p, width = 8, height = 8)
+```
+
+## 4. Distance from a hospital
+
+To show only areas near a site, give `site` and `distance`. A site can be a
+postcode (this needs the postcode lookup) or longitude and latitude. Name it
+to label the map. Patients further away are counted in the subtitle.
+
+```{r}
+icb_plot(counts, value = n, type = "count",
+         site = c(-1.1590, 52.9920), distance = 15)
+```
+
+```{r, eval = FALSE}
+icb_map(counts, value = n, type = "count",
+        site = c("City Hospital" = "NG5 1PB"), distance = 15, units = "mi")
+```
+
+## Small numbers
+
+By default, counts below 7 are hidden ("suppressed"), zeros are hidden, and
+counts are rounded to the nearest 5. This happens before anything is drawn,
+so a saved map never contains the hidden numbers.
+
+Check these settings with your information governance team. To change them
+for your session:
+
+```{r, eval = FALSE}
+options(mapsmapsmaps.suppress_below = 10, mapsmapsmaps.round_to = 5)
+```
+
+Suppression does not stop someone working out a hidden number by
+subtracting the visible areas from a total you publish elsewhere. See
+`?disclosure`.
+
+## Reading the map
+
+On every map, areas are either shaded by value, or shown as **zero**,
+**suppressed** or **no data**, each with its own colour in the legend.
+
+If your data come from one trust, the map partly shows that trust's
+catchment. A low rate may mean people in that area go to another provider.

@@ -22,7 +22,8 @@
 #'   drawn.
 #' @param site Optional place to measure `distance` from: a postcode such as
 #'   `"NG5 1PB"`, or longitude and latitude such as `c(-1.16, 52.99)`. Name
-#'   it to label the map, such as `c("City Hospital" = "NG5 1PB")`. A
+#'   it to label the map, such as `c("City Hospital" = "NG5 1PB")` or
+#'   `c("City Hospital" = -1.16, 52.99)`. A
 #'   postcode needs the postcode lookup; see [download_postcode_lookup()].
 #' @param distance Only draw areas whose centre is within this straight-line
 #'   distance of `site`. The default, `Inf`, draws all. Combines with

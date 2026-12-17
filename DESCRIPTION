@@ -19,7 +19,7 @@ Suggests:
     withr
 Config/testthat/edition: 3
 Depends: 
-    R (>= 3.5)
+    R (>= 4.1.0)
 Imports: 
     cli,
     ggplot2,
@@ -32,3 +32,4 @@ Imports:
     tibble,
     tools,
     utils
+VignetteBuilder: knitr

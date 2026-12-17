@@ -545,7 +545,8 @@ resolve_site <- function(site, lookup, call) {
     }
     pt <- sf::st_transform(sf::st_sfc(sf::st_point(unname(site)), crs = 4326), 27700)
     xy <- sf::st_coordinates(pt)
-    return(list(east = xy[1, 1], north = xy[1, 2], label = "the site"))
+    return(list(east = xy[1, 1], north = xy[1, 2],
+                label = if (is.null(label) || !nzchar(label)) "the site" else label))
   }
   if (!is.character(site) || length(site) != 1) {
     cli::cli_abort(c(
