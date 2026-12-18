@@ -30,8 +30,17 @@ icb_map(
 }
 \arguments{
 \item{data}{A data frame with one row per area: either the output of
-\code{\link[=count_postcodes]{count_postcodes()}}, or your own table with a column of LSOA or MSOA
-codes.}
+\code{\link[=count_postcodes]{count_postcodes()}}, or your own table with a column of 2021 LSOA codes
+(starting \code{E01}) or MSOA codes (starting \code{E02}) and a column of values,
+for example:
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{msoa_code  dna  booked
+E02002868   35     425
+E02002869   41     398
+}\if{html}{\out{</div>}}
+
+Each area may appear only once. Areas missing from the table are shown
+as "no data".}
 
 \item{value}{The column to map, such as \code{n}.}
 
@@ -128,8 +137,14 @@ provider, not that they are healthier.
 }
 
 \examples{
-d <- icb_boundaries("QT1")[c("msoa21cd", "pop_65_plus")]
-d$n <- round(d$pop_65_plus / 20)
-icb_map(d, value = n, type = "count", within = "QT1",
-        denominator = pop_65_plus, per = 1000)
+# Made-up appointments, counted by MSOA
+patients <- count_postcodes(example_appointments, postcode, id = patient_id,
+                            lookup = example_lookup)
+icb_map(patients, value = n, type = "count", within = "QT1",
+        denominator = population, per = 1000)
+
+# DNA rate per booked appointment
+dna <- count_postcodes(example_appointments, postcode, flag = dna,
+                       lookup = example_lookup)
+icb_map(dna, value = proportion, type = "proportion", within = "QT1")
 }

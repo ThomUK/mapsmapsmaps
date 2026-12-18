@@ -27,67 +27,82 @@ Maps are drawn for one ICB or sub-ICB at a time. You can use its ODS code
 icb_codes("Nottingham")
 ```
 
-## 2. Count patients by area
+## 2. Your data
 
-If you have one row per patient or appointment with a postcode, use
-`count_postcodes()`. The first time, download the postcode lookup. You only
-need to do this once per computer:
+`count_postcodes()` needs **one row per record** (a patient, an appointment,
+a referral) with the postcode in its own column. The package comes with a
+made-up example: 18,829 booked appointments for 6,000 invented patients.
+
+```{r}
+example_appointments
+```
+
+Only the columns you name are used, and they can be called anything:
+
+- `postcode`: the patient's postcode. Case and spacing do not matter.
+- `patient_id`: optional. Give it to `id` to count each patient once.
+- `dna`: optional `TRUE`/`FALSE`. Give it to `flag` for a rate, such as
+  missed appointments out of booked appointments.
+
+To read your own file, use something like
+`my_data <- read.csv("appointments.csv")`.
+
+## 3. Count by area
+
+Postcodes are matched on your computer, using the ONS postcode lookup.
+With your own data, download the lookup once per computer:
 
 ```{r, eval = FALSE}
 download_postcode_lookup()
 ```
 
-Then count:
-
-```{r, eval = FALSE}
-counts <- patients |>
-  count_postcodes(postcode, level = "msoa", id = nhs_number)
-```
-
-Postcodes are matched on your computer and never sent anywhere. You will see
-a summary of how many postcodes matched, and why any did not. It shows
-numbers of rows only, never postcodes or ids.
-
-- Give `id` to count each patient once. Without it, every row counts once.
-- Give `flag` (a `TRUE`/`FALSE` column such as a missed appointment) to get
-  a numerator, denominator and proportion for each area.
-
-## 3. Draw the map
-
-For this guide we make up some counts instead, using the population of each
-MSOA:
+Here we use `example_lookup`, a small lookup that only knows the example
+postcodes, so this guide runs without the download. With your own data,
+leave out `lookup`.
 
 ```{r}
-areas <- icb_boundaries("QT1")
-set.seed(42)
-counts <- data.frame(
-  area_code = areas$msoa21cd,
-  n = rpois(nrow(areas), areas$pop_65_plus / 40)
-)
-head(counts)
+patients <- count_postcodes(example_appointments, postcode, id = patient_id,
+                            lookup = example_lookup)
+patients
 ```
+
+The summary says how many postcodes matched and why any did not. It shows
+numbers of rows only, never postcodes or ids. Areas with fewer than 7
+patients are suppressed.
+
+For a missed appointment rate, give `flag`:
+
+```{r}
+dna <- count_postcodes(example_appointments, postcode, flag = dna,
+                       lookup = example_lookup)
+dna
+```
+
+## 4. Draw the map
 
 `icb_map()` draws an interactive map. You must say what kind of numbers you
 have with `type`:
 
 ```{r}
-icb_map(counts, value = n, type = "count", within = "QT1")
+icb_map(patients, value = n, type = "count", within = "QT1")
 ```
 
 Raw counts mostly show where people live. A rate is usually more useful.
-Here the denominator is the bundled mid-2025 population aged 65 and over:
+Here the denominator is the bundled mid-2025 resident population. (From here
+on this guide uses `icb_plot()`, the static version, to keep it small; every
+example works the same with `icb_map()`.)
 
 ```{r}
-icb_map(counts, value = n, type = "count", within = "QT1",
-        denominator = pop_65_plus, per = 1000)
+icb_plot(patients, value = n, type = "count", within = "QT1",
+        denominator = population, per = 1000)
 ```
 
 For Word, PowerPoint or PDF, use `icb_plot()` with exactly the same
-arguments, and save it with `ggplot2::ggsave()`:
+arguments, and save it with `ggplot2::ggsave()`. Here is the missed
+appointment rate, per booked appointment:
 
 ```{r}
-p <- icb_plot(counts, value = n, type = "count", within = "QT1",
-              denominator = pop_65_plus, per = 1000)
+p <- icb_plot(dna, value = proportion, type = "proportion", within = "QT1")
 p
 ```
 
@@ -95,20 +110,31 @@ p
 ggplot2::ggsave("my_map.png", p, width = 8, height = 8)
 ```
 
-## 4. Distance from a hospital
+## 5. Data already counted by area
 
-To show only areas near a site, give `site` and `distance`. A site can be a
-postcode (this needs the postcode lookup) or longitude and latitude. Name it
-to label the map. Patients further away are counted in the subtitle.
+If your data is already one row per area, skip `count_postcodes()`. You need
+a column of 2021 MSOA codes (starting `E02`) or LSOA codes (starting `E01`),
+and your values:
 
 ```{r}
-icb_plot(counts, value = n, type = "count",
-         site = c(-1.1590, 52.9920), distance = 15)
+my_table <- data.frame(
+  msoa_code = c("E02002868", "E02002869", "E02002871"),
+  dna = c(35, 41, 12),
+  booked = c(425, 398, 301)
+)
+icb_plot(my_table, value = dna, type = "count", denominator = booked, per = 1000)
 ```
 
-```{r, eval = FALSE}
-icb_map(counts, value = n, type = "count",
-        site = c("City Hospital" = "NG5 1PB"), distance = 15, units = "mi")
+## 6. Distance from a hospital
+
+To show only areas near a site, give `site` and `distance`. A site can be a
+postcode or longitude and latitude. Name it to label the map. Patients
+further away are counted in the subtitle.
+
+```{r}
+icb_plot(patients, value = n, type = "count",
+         site = c("City Hospital" = "NG5 1PB"), distance = 15,
+         lookup = example_lookup)
 ```
 
 ## Small numbers

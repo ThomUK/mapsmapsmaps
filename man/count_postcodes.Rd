@@ -18,7 +18,9 @@ count_postcodes(
 }
 \arguments{
 \item{data}{A data frame with one row per record, such as one row per
-patient or per appointment.}
+patient or per appointment, and a column of postcodes. See "What your
+data should look like" below, and \link{example_appointments} for a made-up
+example.}
 
 \item{postcode}{The column holding postcodes, such as \code{postcode} or
 \code{"postcode"}. Case and spacing do not matter. Terminated postcodes are
@@ -52,7 +54,7 @@ set by \code{\link[=default_suppress_below]{default_suppress_below()}}. Use \cod
 
 \item{lookup}{Where to find the postcode lookup. Leave as \code{NULL} to use
 the copy saved by \code{\link[=download_postcode_lookup]{download_postcode_lookup()}}, or give the path to an
-NSPL zip or CSV file.}
+NSPL zip or CSV file. The examples use the small \link{example_lookup}.}
 
 \item{quiet}{If \code{TRUE}, the summary of how many postcodes matched is not
 printed.}
@@ -76,6 +78,30 @@ Matches postcodes to LSOAs or MSOAs \strong{on your computer}, using the ONS
 postcode lookup, and counts them by area. Postcodes are never sent to a
 website or web service.
 }
+\section{What your data should look like}{
+
+One row per record, with the postcode in its own column. Other columns
+are ignored unless you name them in \code{id} or \code{flag}. Column names can be
+anything. For example:
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{  patient_id postcode  dna
+  P939316    NG7 3LJ   FALSE
+  P626519    ng24 9hw  TRUE
+  P626519    NG249HW   FALSE
+}\if{html}{\out{</div>}}
+
+Here the counts would be:
+\itemize{
+\item \code{count_postcodes(data, postcode)}: 3 records (appointments).
+\item \code{count_postcodes(data, postcode, id = patient_id)}: 2 patients.
+\item \code{count_postcodes(data, postcode, flag = dna)}: 1 DNA out of 3 booked
+appointments.
+}
+
+If your data is already counted by area, skip this function and pass
+your table straight to \code{\link[=icb_map]{icb_map()}} or \code{\link[=icb_plot]{icb_plot()}}.
+}
+
 \section{Suppression with \code{flag}}{
 
 An area's row is hidden if the numerator, the denominator, or the
@@ -92,8 +118,16 @@ of rows, never postcodes or ids.
 }
 
 \examples{
-\dontrun{
-patients |>
-  count_postcodes(postcode, level = "msoa", id = nhs_number)
-}
+# Made-up appointments, and a small lookup that covers their postcodes.
+# With real data, run download_postcode_lookup() once and leave out
+# `lookup`.
+head(example_appointments)
+
+# Patients per MSOA
+count_postcodes(example_appointments, postcode, id = patient_id,
+                lookup = example_lookup)
+
+# DNA rate per booked appointment
+count_postcodes(example_appointments, postcode, flag = dna,
+                lookup = example_lookup)
 }

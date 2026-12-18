@@ -162,7 +162,7 @@ test_that("areas outside within are counted, rounded, in the subtitle", {
   expect_match(p$labels$subtitle, "1,100 counted outside")
   small <- rbind(msoa_counts(), data.frame(code = g$msoa21cd[1], n = 4L))
   p2 <- icb_plot(small, n, "count", within = "QT1")
-  expect_match(p2$labels$subtitle, "a small number of|Fewer than 7", ignore.case = TRUE)
+  expect_match(p2$labels$subtitle, "^Some counted|Fewer than 7", ignore.case = TRUE)
   expect_false(grepl("\\b4\\b", p2$labels$subtitle))
 })
 

@@ -487,11 +487,16 @@ make_breaks <- function(vals, breaks, call) {
 # "How many were left out" text, itself suppressed and rounded.
 safe_total_text <- function(total, partial, suppress_below, round_to) {
   if (!partial && total == 0) return(NULL)
-  if (!is.null(suppress_below) && total < suppress_below) {
-    return(if (partial && total == 0) "a small number of" else paste0("fewer than ", suppress_below))
+  small <- !is.null(suppress_below) && total < suppress_below
+  if (!partial) {
+    if (small) return(paste0("fewer than ", suppress_below))
+    return(fmt_n(round_to_nearest(total, round_to)))
   }
-  shown <- fmt_n(round_to_nearest(total, round_to))
-  if (partial) paste0("at least ", shown) else shown
+  # Some of the total is in suppressed areas, so only a lower bound is known.
+  # Round down so "at least" stays true.
+  if (small) return("some")
+  shown <- if (is.null(round_to)) total else floor(total / round_to) * round_to
+  paste0("at least ", fmt_n(shown))
 }
 
 excluded_note <- function(excluded, nhs, distance, units, site_pt, unit,

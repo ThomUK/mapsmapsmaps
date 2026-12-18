@@ -43,22 +43,84 @@ across, and use `download_postcode_lookup(file = "NSPL_NOV_2026.zip")`.
 
 ## Quick start
 
+This runs as it is, using made-up data that comes with the package.
+
 ```r
 library(mapsmapsmaps)
 
-# Find your ICB or sub-ICB code
+# 1. Find your ICB or sub-ICB code
 icb_codes("Nottingham")
 
-# Count patients by MSOA from postcodes
-counts <- count_postcodes(patients, postcode, id = nhs_number)
+# 2. Look at the example data: one row per booked appointment
+example_appointments
+#>   appointment_id patient_id postcode appointment_date dna
+#>   A0000001       P117164    S81 0DP  2026-04-01       FALSE
+#>   A0000002       P517714    NG15 9GR 2026-04-01       FALSE
+#>   ... 18,829 rows in all
 
-# Interactive map: rate per 1,000 residents
-icb_map(counts, value = n, type = "count", within = "QT1",
+# 3. Count patients by MSOA from their postcodes
+patients <- count_postcodes(example_appointments, postcode, id = patient_id,
+                            lookup = example_lookup)
+#> ✔ 18,817 of 18,829 rows matched to an MSOA in England.
+#> • 2 rows: missing postcode.
+#> ...
+patients
+#>   area_code area_name                    n suppressed
+#>   E02001510 Royston East & Carlton      NA TRUE
+#>   ...
+#>   E02002869 Bulwell North               32 FALSE
+#>   ...
+
+# 4. Interactive map: patients per 1,000 residents
+icb_map(patients, value = n, type = "count", within = "QT1",
         denominator = population, per = 1000)
 
-# Static map of patients within 20 km of a hospital
-icb_plot(counts, value = n, type = "count",
-         site = c("City Hospital" = "NG5 1PB"), distance = 20)
+# 5. DNA rate per booked appointment
+dna <- count_postcodes(example_appointments, postcode, flag = dna,
+                       lookup = example_lookup)
+icb_map(dna, value = proportion, type = "proportion", within = "QT1")
+
+# 6. Static map of patients within 15 km of a hospital, for Word or PowerPoint
+icb_plot(patients, value = n, type = "count",
+         site = c("City Hospital" = "NG5 1PB"), distance = 15,
+         lookup = example_lookup)
+```
+
+`example_lookup` only knows the postcodes in the example data. With your own
+data, run `download_postcode_lookup()` once, then leave out `lookup`.
+
+## Using your own data
+
+**Raw records**, for `count_postcodes()`: one row per patient, appointment or
+other record, with the postcode in a column. Column names can be anything, and
+other columns are ignored unless you name them.
+
+| patient_id | postcode | dna |
+|---|---|---|
+| P939316 | NG7 3LJ | FALSE |
+| P626519 | ng24 9hw | TRUE |
+| P626519 | NG249HW | FALSE |
+
+- `count_postcodes(data, postcode)` counts rows: 3 appointments.
+- `count_postcodes(data, postcode, id = patient_id)` counts patients: 2.
+- `count_postcodes(data, postcode, flag = dna)` gives DNAs out of booked
+  appointments: 1 out of 3.
+
+Case and spacing in postcodes do not matter. Read a file in with, for
+example, `my_data <- read.csv("appointments.csv")`.
+
+**Already counted by area**: skip `count_postcodes()` and pass your table
+straight to `icb_map()` or `icb_plot()`. It needs one row per area, with 2021
+MSOA codes (starting `E02`) or LSOA codes (starting `E01`):
+
+| msoa_code | dna | booked |
+|---|---|---|
+| E02002868 | 35 | 425 |
+| E02002869 | 41 | 398 |
+
+```r
+icb_map(my_table, value = dna, type = "count", within = "QT1",
+        denominator = booked, per = 1000)   # DNAs per 1,000 booked slots
 ```
 
 `type` is always required: `"count"`, `"proportion"` (0 to 1) or `"percent"`

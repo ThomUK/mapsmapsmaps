@@ -6,8 +6,18 @@
 #' [icb_plot()] instead: it takes exactly the same arguments.
 #'
 #' @param data A data frame with one row per area: either the output of
-#'   [count_postcodes()], or your own table with a column of LSOA or MSOA
-#'   codes.
+#'   [count_postcodes()], or your own table with a column of 2021 LSOA codes
+#'   (starting `E01`) or MSOA codes (starting `E02`) and a column of values,
+#'   for example:
+#'
+#'   ```
+#'   msoa_code  dna  booked
+#'   E02002868   35     425
+#'   E02002869   41     398
+#'   ```
+#'
+#'   Each area may appear only once. Areas missing from the table are shown
+#'   as "no data".
 #' @param value The column to map, such as `n`.
 #' @param type What kind of numbers `value` holds. Required, because the
 #'   package will not guess:
@@ -74,10 +84,16 @@
 #'
 #' @export
 #' @examples
-#' d <- icb_boundaries("QT1")[c("msoa21cd", "pop_65_plus")]
-#' d$n <- round(d$pop_65_plus / 20)
-#' icb_map(d, value = n, type = "count", within = "QT1",
-#'         denominator = pop_65_plus, per = 1000)
+#' # Made-up appointments, counted by MSOA
+#' patients <- count_postcodes(example_appointments, postcode, id = patient_id,
+#'                             lookup = example_lookup)
+#' icb_map(patients, value = n, type = "count", within = "QT1",
+#'         denominator = population, per = 1000)
+#'
+#' # DNA rate per booked appointment
+#' dna <- count_postcodes(example_appointments, postcode, flag = dna,
+#'                        lookup = example_lookup)
+#' icb_map(dna, value = proportion, type = "proportion", within = "QT1")
 icb_map <- function(data, value, type, within = NULL, site = NULL,
                     distance = Inf, units = c("km", "mi"), area = NULL,
                     level = NULL, denominator = NULL, per = NULL,
@@ -118,10 +134,15 @@ icb_map <- function(data, value, type, within = NULL, site = NULL,
 #' @inheritSection icb_map Interpreting maps of one provider's data
 #' @export
 #' @examples
-#' d <- icb_boundaries("QT1")[c("msoa21cd", "pop_65_plus")]
-#' d$n <- round(d$pop_65_plus / 20)
-#' icb_plot(d, value = n, type = "count", within = "QT1",
-#'          denominator = pop_65_plus, per = 1000)
+#' patients <- count_postcodes(example_appointments, postcode, id = patient_id,
+#'                             lookup = example_lookup)
+#' icb_plot(patients, value = n, type = "count", within = "QT1",
+#'          denominator = population, per = 1000)
+#'
+#' # Patients within 15 km of Nottingham City Hospital
+#' icb_plot(patients, value = n, type = "count",
+#'          site = c("City Hospital" = "NG5 1PB"), distance = 15,
+#'          lookup = example_lookup)
 icb_plot <- function(data, value, type, within = NULL, site = NULL,
                      distance = Inf, units = c("km", "mi"), area = NULL,
                      level = NULL, denominator = NULL, per = NULL,

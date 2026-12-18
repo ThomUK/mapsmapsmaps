@@ -33,3 +33,4 @@ Imports:
     tools,
     utils
 VignetteBuilder: knitr
+LazyData: true

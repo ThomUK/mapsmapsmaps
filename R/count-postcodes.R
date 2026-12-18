@@ -5,7 +5,9 @@
 #' website or web service.
 #'
 #' @param data A data frame with one row per record, such as one row per
-#'   patient or per appointment.
+#'   patient or per appointment, and a column of postcodes. See "What your
+#'   data should look like" below, and [example_appointments] for a made-up
+#'   example.
 #' @param postcode The column holding postcodes, such as `postcode` or
 #'   `"postcode"`. Case and spacing do not matter. Terminated postcodes are
 #'   matched as well as live ones.
@@ -32,7 +34,7 @@
 #'   [default_suppress_zeros()].
 #' @param lookup Where to find the postcode lookup. Leave as `NULL` to use
 #'   the copy saved by [download_postcode_lookup()], or give the path to an
-#'   NSPL zip or CSV file.
+#'   NSPL zip or CSV file. The examples use the small [example_lookup].
 #' @param quiet If `TRUE`, the summary of how many postcodes matched is not
 #'   printed.
 #'
@@ -47,6 +49,27 @@
 #'   exact numbers. [icb_map()] and [icb_plot()] round counts before drawing.
 #'   If you share this table directly, round it first with your own rules.
 #'
+#' @section What your data should look like:
+#' One row per record, with the postcode in its own column. Other columns
+#' are ignored unless you name them in `id` or `flag`. Column names can be
+#' anything. For example:
+#'
+#' ```
+#'   patient_id postcode  dna
+#'   P939316    NG7 3LJ   FALSE
+#'   P626519    ng24 9hw  TRUE
+#'   P626519    NG249HW   FALSE
+#' ```
+#'
+#' Here the counts would be:
+#' * `count_postcodes(data, postcode)`: 3 records (appointments).
+#' * `count_postcodes(data, postcode, id = patient_id)`: 2 patients.
+#' * `count_postcodes(data, postcode, flag = dna)`: 1 DNA out of 3 booked
+#'   appointments.
+#'
+#' If your data is already counted by area, skip this function and pass
+#' your table straight to [icb_map()] or [icb_plot()].
+#'
 #' @section Suppression with `flag`:
 #' An area's row is hidden if the numerator, the denominator, or the
 #' difference between them is below `suppress_below`. Otherwise someone
@@ -60,10 +83,18 @@
 #'
 #' @export
 #' @examples
-#' \dontrun{
-#' patients |>
-#'   count_postcodes(postcode, level = "msoa", id = nhs_number)
-#' }
+#' # Made-up appointments, and a small lookup that covers their postcodes.
+#' # With real data, run download_postcode_lookup() once and leave out
+#' # `lookup`.
+#' head(example_appointments)
+#'
+#' # Patients per MSOA
+#' count_postcodes(example_appointments, postcode, id = patient_id,
+#'                 lookup = example_lookup)
+#'
+#' # DNA rate per booked appointment
+#' count_postcodes(example_appointments, postcode, flag = dna,
+#'                 lookup = example_lookup)
 count_postcodes <- function(data,
                             postcode,
                             level = c("msoa", "lsoa"),
