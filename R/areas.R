@@ -2,7 +2,7 @@
 #'
 #' Shows the ICBs and sub-ICB locations you can map, with their ODS codes
 #' (such as `"QT1"`) and ONS codes (such as `"E54000060"`). Either code can
-#' be given to `within` in [icb_map()] and [icb_plot()].
+#' be given to `within` in [mmm_icb_map()] and [mmm_icb_plot()].
 #'
 #' @param search Optional text to search for in the names, such as
 #'   `"Nottingham"`. Case does not matter.
@@ -11,8 +11,8 @@
 #'   belongs to).
 #' @export
 #' @examples
-#' icb_codes("Nottingham")
-icb_codes <- function(search = NULL) {
+#' mmm_icb_codes("Nottingham")
+mmm_icb_codes <- function(search = NULL) {
   out <- nhs_areas[c("type", "ods_code", "ons_code", "name", "icb26cd")]
   names(out)[5] <- "icb_ons_code"
   if (!is.null(search)) {
@@ -27,7 +27,7 @@ resolve_within <- function(within, call = rlang::caller_env()) {
   if (!is.character(within) || length(within) != 1 || is.na(within)) {
     cli::cli_abort(c(
       "{.arg within} must be one ICB or sub-ICB code, in quotes.",
-      "i" = "For example: {.code within = \"QT1\"}. Use {.code icb_codes()} to find codes."
+      "i" = "For example: {.code within = \"QT1\"}. Use {.code mmm_icb_codes()} to find codes."
     ), call = call)
   }
   key <- toupper(trimws(within))
@@ -35,7 +35,7 @@ resolve_within <- function(within, call = rlang::caller_env()) {
   if (!length(hit)) {
     cli::cli_abort(c(
       "{.val {within}} is not an ICB or sub-ICB code in the April 2026 boundaries.",
-      "i" = "Use {.code icb_codes()} to list codes, or {.code icb_codes(\"part of a name\")} to search.",
+      "i" = "Use {.code mmm_icb_codes()} to list codes, or {.code mmm_icb_codes(\"part of a name\")} to search.",
       "i" = "Some ICBs were merged or created on 1 April 2026, so older codes may no longer exist."
     ), call = call)
   }
@@ -62,16 +62,16 @@ in_nhs_area <- function(geo, nhs) {
 #' `sf::st_transform(x, 4326)` for longitude and latitude.
 #'
 #' @param within Optional ICB or sub-ICB code to keep only its areas. See
-#'   [icb_codes()].
+#'   [mmm_icb_codes()].
 #' @param level `"msoa"` (default) or `"lsoa"`.
 #' @return An `sf` data frame with one row per area: code, friendly name,
 #'   sub-ICB and ICB codes, area centre (`ctr_e`, `ctr_n`), and mid-2025
 #'   resident population in total and by broad age band.
 #' @export
 #' @examples
-#' notts <- icb_boundaries("QT1")
+#' notts <- mmm_icb_boundaries("QT1")
 #' nrow(notts)
-icb_boundaries <- function(within = NULL, level = c("msoa", "lsoa")) {
+mmm_icb_boundaries <- function(within = NULL, level = c("msoa", "lsoa")) {
   level <- rlang::arg_match(level)
   geo <- geo_table(level)
   if (!is.null(within)) {
@@ -96,8 +96,8 @@ icb_boundaries <- function(within = NULL, level = c("msoa", "lsoa")) {
 #' @export
 #' @examples
 #' d <- data.frame(code = c("E02002890", "E02002890", "E02999999"))
-#' check_areas(d, area = code)
-check_areas <- function(data, area = NULL, level = NULL) {
+#' mmm_check_areas(d, area = code)
+mmm_check_areas <- function(data, area = NULL, level = NULL) {
   data <- check_data_frame(data)
   area_col <- find_area_column(data, rlang::enquo(area))
   codes <- clean_codes(data[[area_col]])

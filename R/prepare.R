@@ -1,4 +1,4 @@
-# Shared preparation for icb_map() and icb_plot().
+# Shared preparation for mmm_icb_map() and mmm_icb_plot().
 #
 # Everything that decides what is shown happens here, so the two kinds of
 # map cannot disagree. The order is fixed:
@@ -32,9 +32,9 @@ prepare_map <- function(data, value, type, within = NULL, site = NULL,
                         level = NULL, denominator = NULL, per = NULL,
                         scale = c("binned", "continuous"), breaks = "pretty",
                         names = NULL, title = NULL,
-                        suppress_below = default_suppress_below(),
-                        round_to = default_round_to(),
-                        suppress_zeros = default_suppress_zeros(),
+                        suppress_below = mmm_default_suppress_below(),
+                        round_to = mmm_default_round_to(),
+                        suppress_zeros = mmm_default_suppress_zeros(),
                         lookup = NULL, call = rlang::caller_env()) {
   units <- rlang::arg_match0(units[1], c("km", "mi"), arg_nm = "units", error_call = call)
   scale <- rlang::arg_match0(scale[1], c("binned", "continuous"), arg_nm = "scale", error_call = call)
@@ -82,14 +82,14 @@ prepare_map <- function(data, value, type, within = NULL, site = NULL,
   if (length(dups)) {
     cli::cli_abort(c(
       "Each area must appear only once, but {fmt_n(length(dups))} area code{?s} appear{?s/} more than once: {show_codes(dups)}.",
-      "i" = "Add up the rows for each area first, or use {.fn count_postcodes}."
+      "i" = "Add up the rows for each area first, or use {.fn mmm_count_postcodes}."
     ), call = call)
   }
   unmatched <- !codes %in% geo_codes
   if (any(unmatched)) {
     cli::cli_warn(c(
       "{fmt_n(sum(unmatched))} area code{?s} in your data do{?es/} not match the 2021 {level_label(level)} and {?is/are} left off the map: {show_codes(codes[unmatched])}.",
-      "i" = "Check them with {.code check_areas()}."
+      "i" = "Check them with {.code mmm_check_areas()}."
     ), call = call)
   }
   keep <- !unmatched
@@ -272,7 +272,7 @@ prepare_map <- function(data, value, type, within = NULL, site = NULL,
            ifelse(sup[idx], "suppressed",
            ifelse(is.na(out$value), "missing",
            ifelse(exact_zero[idx], "zero", "value"))))
-  # Areas absent from count_postcodes() output had no records: a true zero.
+  # Areas absent from mmm_count_postcodes() output had no records: a true zero.
   if (from_counts && type == "count") {
     absent_zero <- !present
     state[absent_zero] <- if (suppress_zeros) "suppressed" else "zero"
@@ -560,7 +560,7 @@ resolve_site <- function(site, lookup, call) {
     ), call = call)
   }
   lk <- get_lookup(lookup, call)
-  i <- match(normalise_postcode(site), lk$pcd)
+  i <- match(mmm_normalise_postcode(site), lk$pcd)
   if (is.na(i) || is.na(lk$east[i])) {
     cli::cli_abort(c(
       "The {.arg site} postcode was not found in the postcode lookup.",

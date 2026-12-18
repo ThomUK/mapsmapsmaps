@@ -1,7 +1,7 @@
 #' Example appointments (made up)
 #'
 #' A made-up table of outpatient appointments, laid out the way
-#' [count_postcodes()] expects: **one row per record**, here one row per
+#' [mmm_count_postcodes()] expects: **one row per record**, here one row per
 #' booked appointment. Use it to try the package without real patient data.
 #'
 #' Everything about the "patients" is invented: ids, dates and attendance.
@@ -13,7 +13,7 @@
 #' Nottingham city centre so the maps have a pattern to show.
 #'
 #' Your own data can have any column names and any other columns. Only the
-#' columns you name in [count_postcodes()] are used.
+#' columns you name in [mmm_count_postcodes()] are used.
 #'
 #' @format A tibble with 18,829 rows (6,000 patients) and 5 columns:
 #' \describe{
@@ -31,7 +31,7 @@
 #'   full postcode lookup.
 #' @examples
 #' head(example_appointments)
-#' count_postcodes(example_appointments, postcode, lookup = example_lookup)
+#' mmm_count_postcodes(example_appointments, postcode, lookup = example_lookup)
 "example_appointments"
 
 #' Example postcode lookup
@@ -40,8 +40,8 @@
 #' [example_appointments], plus Nottingham City Hospital (NG5 1PB) to use as
 #' a `site`. It lets the examples run without downloading the full lookup.
 #'
-#' Pass it to `lookup` in [count_postcodes()], [icb_map()] or [icb_plot()].
-#' For your own data, use [download_postcode_lookup()] instead: this lookup
+#' Pass it to `lookup` in [mmm_count_postcodes()], [mmm_icb_map()] or [mmm_icb_plot()].
+#' For your own data, use [mmm_download_postcode_lookup()] instead: this lookup
 #' will not find most postcodes.
 #'
 #' @format A data frame with one row per postcode:

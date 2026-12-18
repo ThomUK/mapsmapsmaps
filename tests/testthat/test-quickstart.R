@@ -19,7 +19,7 @@ test_that("example data is made up and shaped as documented", {
                c("appointment_id", "patient_id", "postcode", "appointment_date", "dna"))
   expect_equal(length(unique(example_appointments$patient_id)), 6000)
   expect_type(example_appointments$dna, "logical")
-  x <- count_postcodes(example_appointments, postcode, flag = dna,
+  x <- mmm_count_postcodes(example_appointments, postcode, flag = dna,
                        lookup = example_lookup, quiet = TRUE)
   expect_gt(sum(!x$suppressed), 50)
 })

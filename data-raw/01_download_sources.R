@@ -67,7 +67,7 @@ utils::download.file(
 )
 
 # NSPL November 2026 (about 185 MB). Used here only to derive area centres;
-# users download it separately with mapsmapsmaps::download_postcode_lookup().
+# users download it separately with mapsmapsmaps::mmm_download_postcode_lookup().
 utils::download.file(
   "https://www.arcgis.com/sharing/rest/content/items/e1091ffdb7cd4755adf3d3fe48e4ebde/data",
   file.path(dir, "NSPL_NOV_2026.zip"), mode = "wb"

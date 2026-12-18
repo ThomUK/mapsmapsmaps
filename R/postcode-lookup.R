@@ -17,8 +17,8 @@ lookup_cache <- new.env(parent = emptyenv())
 #'
 #' If your computer cannot reach the internet, download the NSPL zip file on
 #' another computer from the ONS Open Geography Portal, copy it across, and
-#' run `download_postcode_lookup(file = "path/to/NSPL_NOV_2026.zip")`.
-#' Alternatively, pass the file straight to `count_postcodes(lookup = )`.
+#' run `mmm_download_postcode_lookup(file = "path/to/NSPL_NOV_2026.zip")`.
+#' Alternatively, pass the file straight to `mmm_count_postcodes(lookup = )`.
 #'
 #' @param file Optional path to an NSPL zip or CSV file you already have.
 #'   If `NULL`, the file is downloaded from the ONS.
@@ -30,16 +30,16 @@ lookup_cache <- new.env(parent = emptyenv())
 #' @export
 #' @examples
 #' \dontrun{
-#' download_postcode_lookup()
+#' mmm_download_postcode_lookup()
 #' }
-download_postcode_lookup <- function(file = NULL,
+mmm_download_postcode_lookup <- function(file = NULL,
                                      dir = tools::R_user_dir("mapsmapsmaps", "cache"),
                                      overwrite = FALSE) {
   dest <- file.path(dir, lookup_file_name)
   if (file.exists(dest) && !overwrite) {
     cli::cli_inform(c(
       "v" = "The postcode lookup is already saved, so there is nothing to do.",
-      "i" = "To download it again, use {.code download_postcode_lookup(overwrite = TRUE)}."
+      "i" = "To download it again, use {.code mmm_download_postcode_lookup(overwrite = TRUE)}."
     ))
     return(invisible(dest))
   }
@@ -115,7 +115,7 @@ read_nspl_csv <- function(open_con) {
   x <- x[cols]
   names(x) <- names(cols)
   data.frame(
-    pcd = normalise_postcode(x$pcd),
+    pcd = mmm_normalise_postcode(x$pcd),
     lsoa21cd = x$lsoa21cd,
     ctry = substr(x$ctry, 1, 1),
     east = suppressWarnings(as.integer(x$east)),
@@ -155,8 +155,8 @@ get_lookup <- function(lookup = NULL, call = rlang::caller_env()) {
   if (!file.exists(path)) {
     cli::cli_abort(c(
       "The postcode lookup has not been downloaded yet.",
-      "i" = "Run {.code download_postcode_lookup()} once to download it (about 185 MB).",
-      "i" = "No internet on this computer? See {.code ?download_postcode_lookup} for how to use a copied file."
+      "i" = "Run {.code mmm_download_postcode_lookup()} once to download it (about 185 MB).",
+      "i" = "No internet on this computer? See {.code ?mmm_download_postcode_lookup} for how to use a copied file."
     ), call = call)
   }
   lookup_cache$default <- check_lookup_table(readRDS(path), call)
@@ -167,8 +167,8 @@ check_lookup_table <- function(x, call) {
   need <- c("pcd", "lsoa21cd", "ctry", "east", "north", "live")
   if (!is.data.frame(x) || !all(need %in% names(x))) {
     cli::cli_abort(c(
-      "This file is not a postcode lookup made by {.fn download_postcode_lookup}.",
-      "i" = "Pass the NSPL zip or CSV file itself instead, or run {.code download_postcode_lookup()}."
+      "This file is not a postcode lookup made by {.fn mmm_download_postcode_lookup}.",
+      "i" = "Pass the NSPL zip or CSV file itself instead, or run {.code mmm_download_postcode_lookup()}."
     ), call = call)
   }
   x
@@ -183,8 +183,8 @@ check_lookup_table <- function(x, call) {
 #' @return A character vector the same length as `x`.
 #' @export
 #' @examples
-#' normalise_postcode(c("ng1 1aa", " NG1  1AA ", NA))
-normalise_postcode <- function(x) {
+#' mmm_normalise_postcode(c("ng1 1aa", " NG1  1AA ", NA))
+mmm_normalise_postcode <- function(x) {
   x <- toupper(as.character(x))
   gsub("[^A-Z0-9]", "", x)
 }

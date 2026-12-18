@@ -1,4 +1,8 @@
 ^LICENSE\.md$
 ^data-raw$
-^BRIEF\.md$
+^dev$
 ^\.gitignore$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^\.github$

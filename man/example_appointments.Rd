@@ -23,7 +23,7 @@ example_appointments
 }
 \description{
 A made-up table of outpatient appointments, laid out the way
-\code{\link[=count_postcodes]{count_postcodes()}} expects: \strong{one row per record}, here one row per
+\code{\link[=mmm_count_postcodes]{mmm_count_postcodes()}} expects: \strong{one row per record}, here one row per
 booked appointment. Use it to try the package without real patient data.
 }
 \details{
@@ -36,11 +36,11 @@ Wales or Scotland. Missed appointments are made more likely near
 Nottingham city centre so the maps have a pattern to show.
 
 Your own data can have any column names and any other columns. Only the
-columns you name in \code{\link[=count_postcodes]{count_postcodes()}} are used.
+columns you name in \code{\link[=mmm_count_postcodes]{mmm_count_postcodes()}} are used.
 }
 \examples{
 head(example_appointments)
-count_postcodes(example_appointments, postcode, lookup = example_lookup)
+mmm_count_postcodes(example_appointments, postcode, lookup = example_lookup)
 }
 \seealso{
 \link{example_lookup} to count these postcodes without downloading the

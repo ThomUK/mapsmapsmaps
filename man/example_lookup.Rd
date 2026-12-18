@@ -30,8 +30,8 @@ A small postcode lookup holding only the postcodes in
 a \code{site}. It lets the examples run without downloading the full lookup.
 }
 \details{
-Pass it to \code{lookup} in \code{\link[=count_postcodes]{count_postcodes()}}, \code{\link[=icb_map]{icb_map()}} or \code{\link[=icb_plot]{icb_plot()}}.
-For your own data, use \code{\link[=download_postcode_lookup]{download_postcode_lookup()}} instead: this lookup
+Pass it to \code{lookup} in \code{\link[=mmm_count_postcodes]{mmm_count_postcodes()}}, \code{\link[=mmm_icb_map]{mmm_icb_map()}} or \code{\link[=mmm_icb_plot]{mmm_icb_plot()}}.
+For your own data, use \code{\link[=mmm_download_postcode_lookup]{mmm_download_postcode_lookup()}} instead: this lookup
 will not find most postcodes.
 }
 \keyword{datasets}

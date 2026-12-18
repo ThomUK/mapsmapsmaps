@@ -2,25 +2,25 @@
 % Please edit documentation in R/options.R
 \name{disclosure}
 \alias{disclosure}
-\alias{default_suppress_below}
-\alias{default_round_to}
-\alias{default_suppress_zeros}
+\alias{mmm_default_suppress_below}
+\alias{mmm_default_round_to}
+\alias{mmm_default_suppress_zeros}
 \title{Disclosure control settings}
 \usage{
-default_suppress_below()
+mmm_default_suppress_below()
 
-default_round_to()
+mmm_default_round_to()
 
-default_suppress_zeros()
+mmm_default_suppress_zeros()
 }
 \value{
-\code{default_suppress_below()} and \code{default_round_to()} return a
-number, or \code{NULL} if turned off. \code{default_suppress_zeros()} returns
+\code{mmm_default_suppress_below()} and \code{mmm_default_round_to()} return a
+number, or \code{NULL} if turned off. \code{mmm_default_suppress_zeros()} returns
 \code{TRUE} or \code{FALSE}.
 }
 \description{
-These functions give the settings that \code{count_postcodes()}, \code{icb_map()}
-and \code{icb_plot()} use when you do not say otherwise. The package defaults
+These functions give the settings that \code{mmm_count_postcodes()}, \code{mmm_icb_map()}
+and \code{mmm_icb_plot()} use when you do not say otherwise. The package defaults
 are to suppress counts below 7, suppress zeros, and round counts to the
 nearest 5. Your local information governance team should confirm these.
 }
@@ -51,7 +51,7 @@ what else you are publishing alongside the map.
 }
 
 \examples{
-default_suppress_below()
-default_round_to()
-default_suppress_zeros()
+mmm_default_suppress_below()
+mmm_default_round_to()
+mmm_default_suppress_zeros()
 }

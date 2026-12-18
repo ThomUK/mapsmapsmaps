@@ -1,7 +1,7 @@
 # Build the made-up example datasets: example_appointments and example_lookup.
 #
 # Run from the package root after building the postcode lookup with
-# download_postcode_lookup() (or point `lookup` below at an NSPL file):
+# mmm_download_postcode_lookup() (or point `lookup` below at an NSPL file):
 #   source("data-raw/03_example_data.R")
 #
 # Everything about the "patients" is invented: ids, dates, attendance. The
@@ -77,7 +77,7 @@ example_appointments <- tibble::as_tibble(example_appointments)
 
 # Lookup holding only the postcodes above, plus Nottingham City Hospital
 # (NG5 1PB) to use as a `site`.
-keep <- unique(c(normalise_postcode(example_appointments$postcode), "NG51PB"))
+keep <- unique(c(mmm_normalise_postcode(example_appointments$postcode), "NG51PB"))
 example_lookup <- lk[lk$pcd %in% keep, ]
 rownames(example_lookup) <- NULL
 

@@ -1,0 +1,39 @@
+url: https://thomuk.github.io/mapsmapsmaps/
+
+template:
+  bootstrap: 5
+
+navbar:
+  structure:
+    left: [intro, reference, articles]
+    right: [search, github]
+
+reference:
+  - title: Count postcodes
+    desc: Match patient postcodes to areas on your own computer, and count them.
+    contents:
+      - mmm_count_postcodes
+      - mmm_download_postcode_lookup
+      - mmm_normalise_postcode
+  - title: Draw maps
+    desc: Interactive and static maps. Both take the same arguments and always agree.
+    contents:
+      - mmm_icb_map
+      - mmm_icb_plot
+  - title: Areas and boundaries
+    contents:
+      - mmm_icb_codes
+      - mmm_icb_boundaries
+      - mmm_check_areas
+  - title: Small numbers
+    desc: Suppression and rounding settings.
+    contents:
+      - disclosure
+  - title: Example data
+    desc: Made-up data for trying the package.
+    contents:
+      - example_appointments
+      - example_lookup
+  - title: internal
+    contents:
+      - mapsmapsmaps-package

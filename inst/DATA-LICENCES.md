@@ -11,8 +11,8 @@ Maps made with the package show the required attribution in their footnote.
 | Lower layer Super Output Area population estimates, mid-2025 (published December 2026) | ONS | Open Government Licence v3.0 | Source: Office for National Statistics licensed under the Open Government Licence v.3.0. |
 | MSOA Names 2021, version 2.3 (13 February 2026) | House of Commons Library | Open Parliament Licence v3.0 | Contains Parliamentary information licensed under the Open Parliament Licence v3.0. |
 
-The postcode lookup used by `count_postcodes()` is not bundled. It is
-downloaded by `download_postcode_lookup()` from the ONS National
+The postcode lookup used by `mmm_count_postcodes()` is not bundled. It is
+downloaded by `mmm_download_postcode_lookup()` from the ONS National
 Statistics Postcode Lookup, under the same terms as the area centres above.
 
 ## Notes on derived data

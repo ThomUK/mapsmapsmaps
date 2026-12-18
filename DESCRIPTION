@@ -1,6 +1,6 @@
 Package: mapsmapsmaps
 Title: Small-Area Health Maps of an ICB or Sub-ICB
-Version: 0.0.0.9001
+Version: 0.0.0.9002
 Authors@R: 
     person("Tom", "Smith", , "tomsmith_uk@hotmail.com", role = c("aut", "cre"))
 Description: Make choropleth maps of an NHS integrated care board (ICB) or
@@ -34,3 +34,6 @@ Imports:
     utils
 VignetteBuilder: knitr
 LazyData: true
+URL: https://thomuk.github.io/mapsmapsmaps/,
+    https://github.com/ThomUK/mapsmapsmaps
+BugReports: https://github.com/ThomUK/mapsmapsmaps/issues

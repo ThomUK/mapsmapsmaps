@@ -3,7 +3,7 @@
 # Run from the package root after 01_download_sources.R:
 #   source("data-raw/02_build_data.R")
 #
-# Stored CRS: British National Grid (EPSG:27700). icb_map() transforms to
+# Stored CRS: British National Grid (EPSG:27700). mmm_icb_map() transforms to
 # WGS 84 (EPSG:4326) for leaflet.
 
 library(sf)

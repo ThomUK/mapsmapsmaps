@@ -29,11 +29,11 @@
 #'   Without `id`, each row counts ("missed appointments out of all
 #'   appointments"). Rows where `flag` is missing are left out and reported.
 #' @param suppress_below Counts below this number are hidden. The default is
-#'   set by [default_suppress_below()]. Use `NULL` to turn suppression off.
+#'   set by [mmm_default_suppress_below()]. Use `NULL` to turn suppression off.
 #' @param suppress_zeros Hide zeros too? The default is set by
-#'   [default_suppress_zeros()].
+#'   [mmm_default_suppress_zeros()].
 #' @param lookup Where to find the postcode lookup. Leave as `NULL` to use
-#'   the copy saved by [download_postcode_lookup()], or give the path to an
+#'   the copy saved by [mmm_download_postcode_lookup()], or give the path to an
 #'   NSPL zip or CSV file. The examples use the small [example_lookup].
 #' @param quiet If `TRUE`, the summary of how many postcodes matched is not
 #'   printed.
@@ -46,7 +46,7 @@
 #'     small. Hidden counts are `NA`.
 #'
 #'   Counts are **not rounded** here, so that proportions are worked out from
-#'   exact numbers. [icb_map()] and [icb_plot()] round counts before drawing.
+#'   exact numbers. [mmm_icb_map()] and [mmm_icb_plot()] round counts before drawing.
 #'   If you share this table directly, round it first with your own rules.
 #'
 #' @section What your data should look like:
@@ -62,13 +62,13 @@
 #' ```
 #'
 #' Here the counts would be:
-#' * `count_postcodes(data, postcode)`: 3 records (appointments).
-#' * `count_postcodes(data, postcode, id = patient_id)`: 2 patients.
-#' * `count_postcodes(data, postcode, flag = dna)`: 1 DNA out of 3 booked
+#' * `mmm_count_postcodes(data, postcode)`: 3 records (appointments).
+#' * `mmm_count_postcodes(data, postcode, id = patient_id)`: 2 patients.
+#' * `mmm_count_postcodes(data, postcode, flag = dna)`: 1 DNA out of 3 booked
 #'   appointments.
 #'
 #' If your data is already counted by area, skip this function and pass
-#' your table straight to [icb_map()] or [icb_plot()].
+#' your table straight to [mmm_icb_map()] or [mmm_icb_plot()].
 #'
 #' @section Suppression with `flag`:
 #' An area's row is hidden if the numerator, the denominator, or the
@@ -84,24 +84,24 @@
 #' @export
 #' @examples
 #' # Made-up appointments, and a small lookup that covers their postcodes.
-#' # With real data, run download_postcode_lookup() once and leave out
+#' # With real data, run mmm_download_postcode_lookup() once and leave out
 #' # `lookup`.
 #' head(example_appointments)
 #'
 #' # Patients per MSOA
-#' count_postcodes(example_appointments, postcode, id = patient_id,
+#' mmm_count_postcodes(example_appointments, postcode, id = patient_id,
 #'                 lookup = example_lookup)
 #'
 #' # DNA rate per booked appointment
-#' count_postcodes(example_appointments, postcode, flag = dna,
+#' mmm_count_postcodes(example_appointments, postcode, flag = dna,
 #'                 lookup = example_lookup)
-count_postcodes <- function(data,
+mmm_count_postcodes <- function(data,
                             postcode,
                             level = c("msoa", "lsoa"),
                             id = NULL,
                             flag = NULL,
-                            suppress_below = default_suppress_below(),
-                            suppress_zeros = default_suppress_zeros(),
+                            suppress_below = mmm_default_suppress_below(),
+                            suppress_zeros = mmm_default_suppress_zeros(),
                             lookup = NULL,
                             quiet = FALSE) {
   data <- check_data_frame(data)
@@ -111,7 +111,7 @@ count_postcodes <- function(data,
   if (is.null(pc_col)) {
     cli::cli_abort(c(
       "You need to say which column holds the postcodes.",
-      "i" = "For example: {.code count_postcodes(my_data, postcode = postcode)}"
+      "i" = "For example: {.code mmm_count_postcodes(my_data, postcode = postcode)}"
     ))
   }
   id_col <- column_name(rlang::enquo(id), data, "id")
@@ -125,7 +125,7 @@ count_postcodes <- function(data,
   }
 
   lk <- get_lookup(lookup)
-  pc <- normalise_postcode(data[[pc_col]])
+  pc <- mmm_normalise_postcode(data[[pc_col]])
 
   # Classify every row. Order matters: the first matching reason wins.
   status <- rep("counted", length(pc))

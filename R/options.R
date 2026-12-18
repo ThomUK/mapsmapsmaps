@@ -12,8 +12,8 @@ mm_option <- function(name) {
 
 #' Disclosure control settings
 #'
-#' These functions give the settings that `count_postcodes()`, `icb_map()`
-#' and `icb_plot()` use when you do not say otherwise. The package defaults
+#' These functions give the settings that `mmm_count_postcodes()`, `mmm_icb_map()`
+#' and `mmm_icb_plot()` use when you do not say otherwise. The package defaults
 #' are to suppress counts below 7, suppress zeros, and round counts to the
 #' nearest 5. Your local information governance team should confirm these.
 #'
@@ -41,27 +41,27 @@ mm_option <- function(name) {
 #' suppression"). Rounding makes subtraction less exact, but think about
 #' what else you are publishing alongside the map.
 #'
-#' @return `default_suppress_below()` and `default_round_to()` return a
-#'   number, or `NULL` if turned off. `default_suppress_zeros()` returns
+#' @return `mmm_default_suppress_below()` and `mmm_default_round_to()` return a
+#'   number, or `NULL` if turned off. `mmm_default_suppress_zeros()` returns
 #'   `TRUE` or `FALSE`.
 #' @name disclosure
 #' @examples
-#' default_suppress_below()
-#' default_round_to()
-#' default_suppress_zeros()
+#' mmm_default_suppress_below()
+#' mmm_default_round_to()
+#' mmm_default_suppress_zeros()
 NULL
 
 #' @rdname disclosure
 #' @export
-default_suppress_below <- function() mm_option("suppress_below")
+mmm_default_suppress_below <- function() mm_option("suppress_below")
 
 #' @rdname disclosure
 #' @export
-default_round_to <- function() mm_option("round_to")
+mmm_default_round_to <- function() mm_option("round_to")
 
 #' @rdname disclosure
 #' @export
-default_suppress_zeros <- function() isTRUE(mm_option("suppress_zeros"))
+mmm_default_suppress_zeros <- function() isTRUE(mm_option("suppress_zeros"))
 
 check_threshold <- function(x, arg, call = rlang::caller_env()) {
   if (is.null(x)) return(invisible(NULL))

@@ -24,12 +24,12 @@ Maps are drawn for one ICB or sub-ICB at a time. You can use its ODS code
 (like `QT1`) or its ONS code (like `E54000060`). To search by name:
 
 ```{r}
-icb_codes("Nottingham")
+mmm_icb_codes("Nottingham")
 ```
 
 ## 2. Your data
 
-`count_postcodes()` needs **one row per record** (a patient, an appointment,
+`mmm_count_postcodes()` needs **one row per record** (a patient, an appointment,
 a referral) with the postcode in its own column. The package comes with a
 made-up example: 18,829 booked appointments for 6,000 invented patients.
 
@@ -53,7 +53,7 @@ Postcodes are matched on your computer, using the ONS postcode lookup.
 With your own data, download the lookup once per computer:
 
 ```{r, eval = FALSE}
-download_postcode_lookup()
+mmm_download_postcode_lookup()
 ```
 
 Here we use `example_lookup`, a small lookup that only knows the example
@@ -61,7 +61,7 @@ postcodes, so this guide runs without the download. With your own data,
 leave out `lookup`.
 
 ```{r}
-patients <- count_postcodes(example_appointments, postcode, id = patient_id,
+patients <- mmm_count_postcodes(example_appointments, postcode, id = patient_id,
                             lookup = example_lookup)
 patients
 ```
@@ -73,36 +73,36 @@ patients are suppressed.
 For a missed appointment rate, give `flag`:
 
 ```{r}
-dna <- count_postcodes(example_appointments, postcode, flag = dna,
+dna <- mmm_count_postcodes(example_appointments, postcode, flag = dna,
                        lookup = example_lookup)
 dna
 ```
 
 ## 4. Draw the map
 
-`icb_map()` draws an interactive map. You must say what kind of numbers you
+`mmm_icb_map()` draws an interactive map. You must say what kind of numbers you
 have with `type`:
 
 ```{r}
-icb_map(patients, value = n, type = "count", within = "QT1")
+mmm_icb_map(patients, value = n, type = "count", within = "QT1")
 ```
 
 Raw counts mostly show where people live. A rate is usually more useful.
 Here the denominator is the bundled mid-2025 resident population. (From here
-on this guide uses `icb_plot()`, the static version, to keep it small; every
-example works the same with `icb_map()`.)
+on this guide uses `mmm_icb_plot()`, the static version, to keep it small; every
+example works the same with `mmm_icb_map()`.)
 
 ```{r}
-icb_plot(patients, value = n, type = "count", within = "QT1",
+mmm_icb_plot(patients, value = n, type = "count", within = "QT1",
         denominator = population, per = 1000)
 ```
 
-For Word, PowerPoint or PDF, use `icb_plot()` with exactly the same
+For Word, PowerPoint or PDF, use `mmm_icb_plot()` with exactly the same
 arguments, and save it with `ggplot2::ggsave()`. Here is the missed
 appointment rate, per booked appointment:
 
 ```{r}
-p <- icb_plot(dna, value = proportion, type = "proportion", within = "QT1")
+p <- mmm_icb_plot(dna, value = proportion, type = "proportion", within = "QT1")
 p
 ```
 
@@ -112,7 +112,7 @@ ggplot2::ggsave("my_map.png", p, width = 8, height = 8)
 
 ## 5. Data already counted by area
 
-If your data is already one row per area, skip `count_postcodes()`. You need
+If your data is already one row per area, skip `mmm_count_postcodes()`. You need
 a column of 2021 MSOA codes (starting `E02`) or LSOA codes (starting `E01`),
 and your values:
 
@@ -122,7 +122,7 @@ my_table <- data.frame(
   dna = c(35, 41, 12),
   booked = c(425, 398, 301)
 )
-icb_plot(my_table, value = dna, type = "count", denominator = booked, per = 1000)
+mmm_icb_plot(my_table, value = dna, type = "count", denominator = booked, per = 1000)
 ```
 
 ## 6. Distance from a hospital
@@ -132,7 +132,7 @@ postcode or longitude and latitude. Name it to label the map. Patients
 further away are counted in the subtitle.
 
 ```{r}
-icb_plot(patients, value = n, type = "count",
+mmm_icb_plot(patients, value = n, type = "count",
          site = c("City Hospital" = "NG5 1PB"), distance = 15,
          lookup = example_lookup)
 ```

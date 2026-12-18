@@ -4,18 +4,22 @@ Small-area health maps of an NHS integrated care board (ICB) or sub-ICB, in
 a couple of lines of R.
 
 ```r
-patients |>
-  count_postcodes(postcode, level = "msoa") |>
-  icb_map(value = n, type = "count", within = "QT1")
+library(mapsmapsmaps)
+
+example_appointments |>
+  mmm_count_postcodes(postcode, lookup = example_lookup) |>
+  mmm_icb_map(value = n, type = "count", within = "QT1")
 ```
+
+Documentation: <https://thomuk.github.io/mapsmapsmaps/>
 
 - Maps an ICB or sub-ICB, shaded by LSOA or MSOA, with friendly area names.
 - Counts patients or records from raw postcodes **on your computer**: postcodes
   are never sent to a website or web service.
 - Hides small numbers and rounds counts **by default**, before anything is
   drawn.
-- Interactive maps with `icb_map()` (leaflet), and static maps for Word,
-  PowerPoint and PDF with `icb_plot()` (ggplot2). Both take the same
+- Interactive maps with `mmm_icb_map()` (leaflet), and static maps for Word,
+  PowerPoint and PDF with `mmm_icb_plot()` (ggplot2). Both take the same
   arguments and always agree.
 - Works offline. No background map tiles unless you ask for them.
 
@@ -35,11 +39,11 @@ To count postcodes, download the ONS postcode lookup once per computer (about
 
 ```r
 library(mapsmapsmaps)
-download_postcode_lookup()
+mmm_download_postcode_lookup()
 ```
 
 No internet on that computer? Download the NSPL zip file elsewhere, copy it
-across, and use `download_postcode_lookup(file = "NSPL_NOV_2026.zip")`.
+across, and use `mmm_download_postcode_lookup(file = "NSPL_NOV_2026.zip")`.
 
 ## Quick start
 
@@ -49,7 +53,7 @@ This runs as it is, using made-up data that comes with the package.
 library(mapsmapsmaps)
 
 # 1. Find your ICB or sub-ICB code
-icb_codes("Nottingham")
+mmm_icb_codes("Nottingham")
 
 # 2. Look at the example data: one row per booked appointment
 example_appointments
@@ -59,7 +63,7 @@ example_appointments
 #>   ... 18,829 rows in all
 
 # 3. Count patients by MSOA from their postcodes
-patients <- count_postcodes(example_appointments, postcode, id = patient_id,
+patients <- mmm_count_postcodes(example_appointments, postcode, id = patient_id,
                             lookup = example_lookup)
 #> ✔ 18,817 of 18,829 rows matched to an MSOA in England.
 #> • 2 rows: missing postcode.
@@ -72,26 +76,26 @@ patients
 #>   ...
 
 # 4. Interactive map: patients per 1,000 residents
-icb_map(patients, value = n, type = "count", within = "QT1",
+mmm_icb_map(patients, value = n, type = "count", within = "QT1",
         denominator = population, per = 1000)
 
 # 5. DNA rate per booked appointment
-dna <- count_postcodes(example_appointments, postcode, flag = dna,
+dna <- mmm_count_postcodes(example_appointments, postcode, flag = dna,
                        lookup = example_lookup)
-icb_map(dna, value = proportion, type = "proportion", within = "QT1")
+mmm_icb_map(dna, value = proportion, type = "proportion", within = "QT1")
 
 # 6. Static map of patients within 15 km of a hospital, for Word or PowerPoint
-icb_plot(patients, value = n, type = "count",
+mmm_icb_plot(patients, value = n, type = "count",
          site = c("City Hospital" = "NG5 1PB"), distance = 15,
          lookup = example_lookup)
 ```
 
 `example_lookup` only knows the postcodes in the example data. With your own
-data, run `download_postcode_lookup()` once, then leave out `lookup`.
+data, run `mmm_download_postcode_lookup()` once, then leave out `lookup`.
 
 ## Using your own data
 
-**Raw records**, for `count_postcodes()`: one row per patient, appointment or
+**Raw records**, for `mmm_count_postcodes()`: one row per patient, appointment or
 other record, with the postcode in a column. Column names can be anything, and
 other columns are ignored unless you name them.
 
@@ -101,16 +105,16 @@ other columns are ignored unless you name them.
 | P626519 | ng24 9hw | TRUE |
 | P626519 | NG249HW | FALSE |
 
-- `count_postcodes(data, postcode)` counts rows: 3 appointments.
-- `count_postcodes(data, postcode, id = patient_id)` counts patients: 2.
-- `count_postcodes(data, postcode, flag = dna)` gives DNAs out of booked
+- `mmm_count_postcodes(data, postcode)` counts rows: 3 appointments.
+- `mmm_count_postcodes(data, postcode, id = patient_id)` counts patients: 2.
+- `mmm_count_postcodes(data, postcode, flag = dna)` gives DNAs out of booked
   appointments: 1 out of 3.
 
 Case and spacing in postcodes do not matter. Read a file in with, for
 example, `my_data <- read.csv("appointments.csv")`.
 
-**Already counted by area**: skip `count_postcodes()` and pass your table
-straight to `icb_map()` or `icb_plot()`. It needs one row per area, with 2021
+**Already counted by area**: skip `mmm_count_postcodes()` and pass your table
+straight to `mmm_icb_map()` or `mmm_icb_plot()`. It needs one row per area, with 2021
 MSOA codes (starting `E02`) or LSOA codes (starting `E01`):
 
 | msoa_code | dna | booked |
@@ -119,7 +123,7 @@ MSOA codes (starting `E02`) or LSOA codes (starting `E01`):
 | E02002869 | 41 | 398 |
 
 ```r
-icb_map(my_table, value = dna, type = "count", within = "QT1",
+mmm_icb_map(my_table, value = dna, type = "count", within = "QT1",
         denominator = booked, per = 1000)   # DNAs per 1,000 booked slots
 ```
 

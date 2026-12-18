@@ -3,10 +3,10 @@
 #' Draws an interactive map, shaded by LSOA or MSOA, that you can zoom and
 #' hover over. Use it in RStudio, R Markdown and Quarto, or save it as a web
 #' page with [htmlwidgets::saveWidget()]. For Word, PowerPoint or PDF, use
-#' [icb_plot()] instead: it takes exactly the same arguments.
+#' [mmm_icb_plot()] instead: it takes exactly the same arguments.
 #'
 #' @param data A data frame with one row per area: either the output of
-#'   [count_postcodes()], or your own table with a column of 2021 LSOA codes
+#'   [mmm_count_postcodes()], or your own table with a column of 2021 LSOA codes
 #'   (starting `E01`) or MSOA codes (starting `E02`) and a column of values,
 #'   for example:
 #'
@@ -28,13 +28,13 @@
 #' @param within Optional ICB or sub-ICB to map, as an ODS code (such as
 #'   `"QT1"`) or ONS code (such as `"E54000060"`). Every area inside it is
 #'   drawn, and the number left outside is noted on the map. Use
-#'   [icb_codes()] to find codes. If `NULL`, every area in your data is
+#'   [mmm_icb_codes()] to find codes. If `NULL`, every area in your data is
 #'   drawn.
 #' @param site Optional place to measure `distance` from: a postcode such as
 #'   `"NG5 1PB"`, or longitude and latitude such as `c(-1.16, 52.99)`. Name
 #'   it to label the map, such as `c("City Hospital" = "NG5 1PB")` or
 #'   `c("City Hospital" = -1.16, 52.99)`. A
-#'   postcode needs the postcode lookup; see [download_postcode_lookup()].
+#'   postcode needs the postcode lookup; see [mmm_download_postcode_lookup()].
 #' @param distance Only draw areas whose centre is within this straight-line
 #'   distance of `site`. The default, `Inf`, draws all. Combines with
 #'   `within`: an area must meet both.
@@ -62,7 +62,7 @@
 #' @param suppress_below,round_to,suppress_zeros Disclosure control. See
 #'   [disclosure] for the defaults and how to change them.
 #' @param lookup Postcode lookup for a `site` postcode. See
-#'   [count_postcodes()].
+#'   [mmm_count_postcodes()].
 #'
 #' @return A leaflet map.
 #'
@@ -85,24 +85,24 @@
 #' @export
 #' @examples
 #' # Made-up appointments, counted by MSOA
-#' patients <- count_postcodes(example_appointments, postcode, id = patient_id,
+#' patients <- mmm_count_postcodes(example_appointments, postcode, id = patient_id,
 #'                             lookup = example_lookup)
-#' icb_map(patients, value = n, type = "count", within = "QT1",
+#' mmm_icb_map(patients, value = n, type = "count", within = "QT1",
 #'         denominator = population, per = 1000)
 #'
 #' # DNA rate per booked appointment
-#' dna <- count_postcodes(example_appointments, postcode, flag = dna,
+#' dna <- mmm_count_postcodes(example_appointments, postcode, flag = dna,
 #'                        lookup = example_lookup)
-#' icb_map(dna, value = proportion, type = "proportion", within = "QT1")
-icb_map <- function(data, value, type, within = NULL, site = NULL,
+#' mmm_icb_map(dna, value = proportion, type = "proportion", within = "QT1")
+mmm_icb_map <- function(data, value, type, within = NULL, site = NULL,
                     distance = Inf, units = c("km", "mi"), area = NULL,
                     level = NULL, denominator = NULL, per = NULL,
                     boundaries = "2026-04",
                     scale = c("binned", "continuous"), breaks = "pretty",
                     names = NULL, title = NULL, basemap = FALSE,
-                    suppress_below = default_suppress_below(),
-                    round_to = default_round_to(),
-                    suppress_zeros = default_suppress_zeros(),
+                    suppress_below = mmm_default_suppress_below(),
+                    round_to = mmm_default_round_to(),
+                    suppress_zeros = mmm_default_suppress_zeros(),
                     lookup = NULL) {
   check_boundaries(boundaries)
   prep <- prepare_map(
@@ -119,7 +119,7 @@ icb_map <- function(data, value, type, within = NULL, site = NULL,
 
 #' Static map of an ICB or sub-ICB
 #'
-#' Draws the same map as [icb_map()], as a ggplot2 chart for Word,
+#' Draws the same map as [mmm_icb_map()], as a ggplot2 chart for Word,
 #' PowerPoint and PDF. It takes the same arguments, and the two always agree
 #' because they share one preparation step. Save it with
 #' [ggplot2::ggsave()], for example
@@ -128,30 +128,30 @@ icb_map <- function(data, value, type, within = NULL, site = NULL,
 #' Areas left out (outside `within`, beyond `distance`, or outside England)
 #' are counted in the subtitle.
 #'
-#' @inheritParams icb_map
+#' @inheritParams mmm_icb_map
 #' @return A ggplot2 object.
-#' @inheritSection icb_map What is shown
-#' @inheritSection icb_map Interpreting maps of one provider's data
+#' @inheritSection mmm_icb_map What is shown
+#' @inheritSection mmm_icb_map Interpreting maps of one provider's data
 #' @export
 #' @examples
-#' patients <- count_postcodes(example_appointments, postcode, id = patient_id,
+#' patients <- mmm_count_postcodes(example_appointments, postcode, id = patient_id,
 #'                             lookup = example_lookup)
-#' icb_plot(patients, value = n, type = "count", within = "QT1",
+#' mmm_icb_plot(patients, value = n, type = "count", within = "QT1",
 #'          denominator = population, per = 1000)
 #'
 #' # Patients within 15 km of Nottingham City Hospital
-#' icb_plot(patients, value = n, type = "count",
+#' mmm_icb_plot(patients, value = n, type = "count",
 #'          site = c("City Hospital" = "NG5 1PB"), distance = 15,
 #'          lookup = example_lookup)
-icb_plot <- function(data, value, type, within = NULL, site = NULL,
+mmm_icb_plot <- function(data, value, type, within = NULL, site = NULL,
                      distance = Inf, units = c("km", "mi"), area = NULL,
                      level = NULL, denominator = NULL, per = NULL,
                      boundaries = "2026-04",
                      scale = c("binned", "continuous"), breaks = "pretty",
                      names = NULL, title = NULL,
-                     suppress_below = default_suppress_below(),
-                     round_to = default_round_to(),
-                     suppress_zeros = default_suppress_zeros(),
+                     suppress_below = mmm_default_suppress_below(),
+                     round_to = mmm_default_round_to(),
+                     suppress_zeros = mmm_default_suppress_zeros(),
                      lookup = NULL) {
   check_boundaries(boundaries)
   prep <- prepare_map(

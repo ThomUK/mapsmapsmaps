@@ -1,7 +1,7 @@
 # Distinctive exact counts. After suppression (below 7) and rounding (to 5),
 # none of the exact values below should appear anywhere in a map.
 msoa_counts <- function(within = "QT1") {
-  g <- sf::st_drop_geometry(icb_boundaries(within))
+  g <- sf::st_drop_geometry(mmm_icb_boundaries(within))
   n <- nrow(g)
   exact <- rep(c(1237L, 3L, 6L, 0L, 48L, 7L, 913L, 12L), length.out = n)
   data.frame(code = g$msoa21cd, n = exact)
@@ -28,33 +28,33 @@ plot_numbers <- function(p) {
 
 test_that("type is required and never guessed", {
   d <- msoa_counts()
-  expect_error(icb_map(d, n, within = "QT1"), "type")
-  expect_error(icb_plot(d, n, within = "QT1"), "type")
+  expect_error(mmm_icb_map(d, n, within = "QT1"), "type")
+  expect_error(mmm_icb_plot(d, n, within = "QT1"), "type")
 })
 
 test_that("value types are checked", {
   d <- msoa_counts()
   d$p <- 1.5
-  expect_error(icb_plot(d, p, "proportion", within = "QT1"), "between 0 and 1")
+  expect_error(mmm_icb_plot(d, p, "proportion", within = "QT1"), "between 0 and 1")
   d$p <- 0.5
   d$den <- 1000L
-  expect_warning(icb_plot(d, p, "percent", within = "QT1", denominator = den), "proportions")
+  expect_warning(mmm_icb_plot(d, p, "percent", within = "QT1", denominator = den), "proportions")
   d$p <- 150
-  expect_error(icb_plot(d, p, "percent", within = "QT1"), "between 0 and 100")
+  expect_error(mmm_icb_plot(d, p, "percent", within = "QT1"), "between 0 and 100")
   d$n2 <- d$n + 0.5
-  expect_error(icb_plot(d, n2, "count", within = "QT1"), "whole numbers")
+  expect_error(mmm_icb_plot(d, n2, "count", within = "QT1"), "whole numbers")
 })
 
 test_that("duplicate area codes are an error and unmatched codes are listed", {
   d <- msoa_counts()
-  expect_error(icb_plot(rbind(d, d[1, ]), n, "count", within = "QT1"), d$code[1])
+  expect_error(mmm_icb_plot(rbind(d, d[1, ]), n, "count", within = "QT1"), d$code[1])
   d2 <- rbind(d, data.frame(code = "E02999999", n = 50))
-  expect_warning(icb_plot(d2, n, "count", within = "QT1"), "E02999999")
+  expect_warning(mmm_icb_plot(d2, n, "count", within = "QT1"), "E02999999")
 })
 
 test_that("leaflet widget holds no suppressed or unrounded values", {
   d <- msoa_counts()
-  m <- icb_map(d, n, "count", within = "QT1")
+  m <- mmm_icb_map(d, n, "count", within = "QT1")
   txt <- widget_text(m)
   labels <- strsplit(txt, "\n")[[1]]
   labels <- labels[grepl("^<strong>", labels)]
@@ -74,7 +74,7 @@ test_that("leaflet widget holds no suppressed or unrounded values", {
 
 test_that("ggplot holds no suppressed or unrounded values", {
   d <- msoa_counts()
-  p <- icb_plot(d, n, "count", within = "QT1")
+  p <- mmm_icb_plot(d, n, "count", within = "QT1")
   vals <- plot_numbers(p)
   expect_true(length(vals) > 0)
   expect_true(all(vals %% 5 == 0))
@@ -88,7 +88,7 @@ test_that("rates are calculated from exact counts, then counts rounded", {
   d <- msoa_counts()
   d$den <- 1000L
   d$n[d$n == 0] <- 100L
-  p <- icb_plot(d, n, "count", within = "QT1", denominator = den, per = 1000)
+  p <- mmm_icb_plot(d, n, "count", within = "QT1", denominator = den, per = 1000)
   dat <- p$layers[[1]]$data
   # 913 / 1000 * 1000 = 913.0 exactly (not 915 from the rounded count).
   expect_true(913 %in% dat$value)
@@ -98,9 +98,9 @@ test_that("rates are calculated from exact counts, then counts rounded", {
 test_that("percentages without counts warn; a denominator enables suppression", {
   d <- msoa_counts()
   d$pct <- 10
-  expect_warning(icb_plot(d, pct, "percent", within = "QT1"), "cannot be suppressed")
+  expect_warning(mmm_icb_plot(d, pct, "percent", within = "QT1"), "cannot be suppressed")
   d$den <- rep(c(30L, 1000L), length.out = nrow(d))
-  p <- icb_plot(d, pct, "percent", within = "QT1", denominator = den)
+  p <- mmm_icb_plot(d, pct, "percent", within = "QT1", denominator = den)
   dat <- p$layers[[1]]$data
   # 10% of 30 is 3: suppressed.
   expect_true(all(dat$state[dat$area_code %in% d$code[d$den == 30]] == "suppressed"))
@@ -109,36 +109,36 @@ test_that("percentages without counts warn; a denominator enables suppression", 
 test_that("missing, suppressed and zero are distinct", {
   d <- msoa_counts()[1:20, ]
   d$n[1] <- 0L
-  p <- icb_plot(d, n, "count", within = "QT1", suppress_zeros = FALSE)
+  p <- mmm_icb_plot(d, n, "count", within = "QT1", suppress_zeros = FALSE)
   dat <- p$layers[[1]]$data
   expect_setequal(intersect(c("zero", "suppressed", "missing"), as.character(dat$state)),
                   c("zero", "suppressed", "missing"))
   key <- as.character(dat$key)
   expect_true(all(c("Zero", "Suppressed (fewer than 7)", "No data") %in% key))
-  m <- icb_map(d, n, "count", within = "QT1", suppress_zeros = FALSE)
+  m <- mmm_icb_map(d, n, "count", within = "QT1", suppress_zeros = FALSE)
   json <- widget_json(m)
   expect_true(all(vapply(c("Zero", "No data", "Suppressed"), grepl, logical(1), x = json, fixed = TRUE)))
 })
 
-test_that("areas absent from count_postcodes() output are zero, suppressed by default", {
+test_that("areas absent from mmm_count_postcodes() output are zero, suppressed by default", {
   lk <- fake_lookup()
   d <- data.frame(postcode = rep(lk$pcd[1], 20))
-  x <- count_postcodes(d, postcode, lookup = lk, quiet = TRUE)
-  p <- icb_plot(x, n, "count", within = "QT1")
+  x <- mmm_count_postcodes(d, postcode, lookup = lk, quiet = TRUE)
+  p <- mmm_icb_plot(x, n, "count", within = "QT1")
   dat <- p$layers[[1]]$data
   expect_equal(sum(dat$state == "value"), 1)
   expect_true(all(dat$state[dat$state != "value"] == "suppressed"))
-  p2 <- icb_plot(x, n, "count", within = "QT1", suppress_zeros = FALSE)
+  p2 <- mmm_icb_plot(x, n, "count", within = "QT1", suppress_zeros = FALSE)
   expect_true(all(p2$layers[[1]]$data$state %in% c("value", "zero")))
 })
 
 test_that("works for an ICB and a sub-ICB at LSOA and MSOA level", {
   for (within in c("QT1", "00T")) {
     for (level in c("msoa", "lsoa")) {
-      g <- sf::st_drop_geometry(icb_boundaries(within, level))
+      g <- sf::st_drop_geometry(mmm_icb_boundaries(within, level))
       d <- data.frame(code = g[[1]], n = 50L)
-      m <- icb_map(d, n, "count", within = within)
-      p <- icb_plot(d, n, "count", within = within)
+      m <- mmm_icb_map(d, n, "count", within = within)
+      p <- mmm_icb_plot(d, n, "count", within = within)
       expect_s3_class(m, "leaflet")
       expect_s3_class(p, "ggplot")
       expect_equal(nrow(p$layers[[1]]$data), nrow(g))
@@ -148,20 +148,20 @@ test_that("works for an ICB and a sub-ICB at LSOA and MSOA level", {
 
 test_that("within accepts ODS and ONS codes, case-insensitively", {
   d <- msoa_counts()
-  a <- icb_plot(d, n, "count", within = "qt1")
-  b <- icb_plot(d, n, "count", within = "E54000060")
+  a <- mmm_icb_plot(d, n, "count", within = "qt1")
+  b <- mmm_icb_plot(d, n, "count", within = "E54000060")
   expect_equal(nrow(a$layers[[1]]$data), nrow(b$layers[[1]]$data))
-  expect_error(icb_plot(d, n, "count", within = "NOPE"), "icb_codes")
+  expect_error(mmm_icb_plot(d, n, "count", within = "NOPE"), "mmm_icb_codes")
 })
 
 test_that("areas outside within are counted, rounded, in the subtitle", {
   d <- msoa_counts()
-  g <- sf::st_drop_geometry(icb_boundaries("00T"))
+  g <- sf::st_drop_geometry(mmm_icb_boundaries("00T"))
   d <- rbind(d, data.frame(code = g$msoa21cd[1:2], n = c(101L, 1001L)))
-  p <- icb_plot(d, n, "count", within = "QT1")
+  p <- mmm_icb_plot(d, n, "count", within = "QT1")
   expect_match(p$labels$subtitle, "1,100 counted outside")
   small <- rbind(msoa_counts(), data.frame(code = g$msoa21cd[1], n = 4L))
-  p2 <- icb_plot(small, n, "count", within = "QT1")
+  p2 <- mmm_icb_plot(small, n, "count", within = "QT1")
   expect_match(p2$labels$subtitle, "^Some counted|Fewer than 7", ignore.case = TRUE)
   expect_false(grepl("\\b4\\b", p2$labels$subtitle))
 })
@@ -170,24 +170,24 @@ test_that("distance filter keeps areas near the site and reports the rest", {
   d <- msoa_counts()
   d$n <- 50L
   site <- c(-1.1500, 52.9540)
-  p_all <- icb_plot(d, n, "count", within = "QT1")
-  p <- icb_plot(d, n, "count", within = "QT1", site = site, distance = 10)
+  p_all <- mmm_icb_plot(d, n, "count", within = "QT1")
+  p <- mmm_icb_plot(d, n, "count", within = "QT1", site = site, distance = 10)
   n_near <- nrow(p$layers[[1]]$data)
   expect_lt(n_near, nrow(p_all$layers[[1]]$data))
   expect_gt(n_near, 0)
   expect_match(p$labels$subtitle, "more\\s+than 10 km from the site")
-  pm <- icb_plot(d, n, "count", within = "QT1", site = site, distance = 10, units = "mi")
+  pm <- mmm_icb_plot(d, n, "count", within = "QT1", site = site, distance = 10, units = "mi")
   expect_gt(nrow(pm$layers[[1]]$data), n_near)
-  named <- icb_plot(d, n, "count", within = "QT1", site = c("City Hospital" = "TQ1 0AA"),
+  named <- mmm_icb_plot(d, n, "count", within = "QT1", site = c("City Hospital" = "TQ1 0AA"),
                     distance = 10, lookup = fake_lookup())
   expect_match(named$labels$subtitle, "City Hospital")
-  expect_error(icb_plot(d, n, "count", distance = 10), "site")
+  expect_error(mmm_icb_plot(d, n, "count", distance = 10), "site")
 })
 
 test_that("without within, only areas in the data are drawn", {
   d <- msoa_counts()[1:5, ]
   d$n <- 50L
-  p <- icb_plot(d, n, "count")
+  p <- mmm_icb_plot(d, n, "count")
   expect_equal(nrow(p$layers[[1]]$data), 5)
 })
 
@@ -195,21 +195,21 @@ test_that("population denominators and both scale types work", {
   d <- msoa_counts()
   d$n <- 100L
   for (sc in c("binned", "continuous")) {
-    m <- icb_map(d, n, "count", within = "QT1", denominator = pop_65_plus, per = 1000, scale = sc)
-    p <- icb_plot(d, n, "count", within = "QT1", denominator = population, per = 1000, scale = sc)
+    m <- mmm_icb_map(d, n, "count", within = "QT1", denominator = pop_65_plus, per = 1000, scale = sc)
+    p <- mmm_icb_plot(d, n, "count", within = "QT1", denominator = population, per = 1000, scale = sc)
     expect_s3_class(m, "leaflet")
     expect_s3_class(p, "ggplot")
   }
-  p <- icb_plot(d, n, "count", within = "QT1", breaks = c(0, 5, 10, 20))
+  p <- mmm_icb_plot(d, n, "count", within = "QT1", breaks = c(0, 5, 10, 20))
   expect_s3_class(p, "ggplot")
-  p <- icb_plot(d, n, "count", within = "QT1", breaks = "quantile")
+  p <- mmm_icb_plot(d, n, "count", within = "QT1", breaks = "quantile")
   expect_s3_class(p, "ggplot")
 })
 
 test_that("map and plot agree on every area", {
   d <- msoa_counts()
-  m <- icb_map(d, n, "count", within = "QT1")
-  p <- icb_plot(d, n, "count", within = "QT1")
+  m <- mmm_icb_map(d, n, "count", within = "QT1")
+  p <- mmm_icb_plot(d, n, "count", within = "QT1")
   json <- widget_json(m)
   dat <- p$layers[[1]]$data
   for (lab in unique(dat$area_name)) {
@@ -218,29 +218,29 @@ test_that("map and plot agree on every area", {
 })
 
 test_that("boundary vintage is always reported", {
-  p <- icb_plot(msoa_counts(), n, "count", within = "QT1")
+  p <- mmm_icb_plot(msoa_counts(), n, "count", within = "QT1")
   expect_match(p$labels$caption, "April 2026")
-  m <- icb_map(msoa_counts(), n, "count", within = "QT1")
+  m <- mmm_icb_map(msoa_counts(), n, "count", within = "QT1")
   expect_true(grepl("April 2026", widget_json(m), fixed = TRUE))
-  expect_error(icb_plot(msoa_counts(), n, "count", boundaries = "2024-04"), "April 2026")
+  expect_error(mmm_icb_plot(msoa_counts(), n, "count", boundaries = "2024-04"), "April 2026")
 })
 
 test_that("alternative names are used", {
   d <- msoa_counts()
-  p <- icb_plot(d, n, "count", within = "QT1", names = stats::setNames("My Place", d$code[1]))
+  p <- mmm_icb_plot(d, n, "count", within = "QT1", names = stats::setNames("My Place", d$code[1]))
   expect_true("My Place" %in% p$layers[[1]]$data$area_name)
 })
 
-test_that("check_areas reports matched, unmatched and duplicated", {
+test_that("mmm_check_areas reports matched, unmatched and duplicated", {
   d <- data.frame(code = c("E02002890", "E02002890", "E02999999"))
-  expect_message(res <- check_areas(d, code), "do not match")
+  expect_message(res <- mmm_check_areas(d, code), "do not match")
   expect_equal(res$duplicated, "E02002890")
   expect_equal(res$unmatched, "E02999999")
 })
 
-test_that("icb_codes and icb_boundaries", {
-  expect_true("QT1" %in% icb_codes("Nottingham")$ods_code)
-  b <- icb_boundaries("QT1", "lsoa")
+test_that("mmm_icb_codes and mmm_icb_boundaries", {
+  expect_true("QT1" %in% mmm_icb_codes("Nottingham")$ods_code)
+  b <- mmm_icb_boundaries("QT1", "lsoa")
   expect_s3_class(b, "sf")
   expect_equal(sf::st_crs(b)$epsg, 27700L)
 })
